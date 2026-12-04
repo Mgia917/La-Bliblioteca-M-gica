@@ -1,0 +1,484 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8"> <!-- Permite utilizar tildes, ñ y otros caracteres. -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"> <!-- Adapta la página a celulares y computadoras. -->
+    <title>Mi biblioteca</title> <!-- Nombre que aparece en la pestaña del navegador. -->
+
+    <style>
+        * {
+            box-sizing: border-box; /* Hace que el padding y los bordes se incluyan dentro del ancho y alto del elemento. */
+        }
+
+        /* Descanso visual: tonos beige. */
+        :root {
+            --fondo: #f1e8d8; /* Color principal del fondo de la página. */
+            --superficie: #faf6ed; /* Color de los paneles y tarjetas. */
+            --texto: #302b24; /* Color principal de las letras. */
+            --texto-suave: #665e51; /* Color de los textos secundarios. */
+            --borde: #dfd3bf; /* Color de los bordes. */
+            --color-titulo: #000000; /* Color de los títulos de los libros. */
+            --campo: #fffdf8; /* Color de los campos de escritura. */
+            --boton-tema: #e5dac5; /* Fondo de los botones de tema. */
+            --boton-tema-texto: #302b24; /* Letras de los botones de tema. */
+            --encabezado: #e5dac5; /* Color del encabezado principal. */
+            --texto-encabezado: #000000; /* Color de las letras del encabezado. */
+            --boton-libro: #5b6658; /* Fondo de los botones de los libros. */
+            --texto-boton-libro: #ffffff; /* Letras de los botones de los libros. */
+        }
+
+        /* Tema claro: blanco con separaciones grises. */
+        body[data-tema="claro"] {
+            --fondo: #ffffff; /* Fondo blanco. */
+            --superficie: #ffffff; /* Paneles blancos. */
+            --texto: #222222; /* Letras oscuras. */
+            --texto-suave: #595959; /* Letras secundarias grises. */
+            --borde: #b3b3b3; /* Bordes grises. */
+            --color-titulo: #000000; /* Títulos negros. */
+            --campo: #ffffff; /* Campos blancos. */
+            --boton-tema: #f3f3f3; /* Botones gris claro. */
+            --boton-tema-texto: #222222; /* Letras oscuras en los botones. */
+            --boton-libro: #444444; /* Botones de libros grises. */
+            --texto-boton-libro: #ffffff; /* Letras blancas en los botones. */
+        }
+
+        /* Tema oscuro. */
+        body[data-tema="oscuro"] {
+            --fondo: #191a1c; /* Fondo oscuro de la página. */
+            --superficie: #242629; /* Fondo de los paneles y tarjetas. */
+            --texto: #e8e6e1; /* Letras claras. */
+            --texto-suave: #b5b3ad; /* Letras secundarias. */
+            --borde: #3a3c3f; /* Bordes oscuros. */
+            --color-titulo: #ffffff; /* Títulos blancos. */
+            --campo: #2b2d30; /* Campos de escritura oscuros. */
+            --boton-tema: #33363a; /* Botones oscuros. */
+            --boton-tema-texto: #e8e6e1; /* Letras claras en los botones. */
+            --boton-libro: #d8d8d8; /* Botones claros para que destaquen. */
+            --texto-boton-libro: #191a1c; /* Letras oscuras en los botones. */
+        }
+
+        body {
+            margin: 0; /* Elimina el margen que el navegador agrega por defecto. */
+            background-color: var(--fondo); /* Utiliza el color del tema seleccionado. */
+            color: var(--texto); /* Aplica el color de texto del tema. */
+            font-family: Georgia, "Times New Roman", serif; /* Define el tipo de letra de la página. */
+            line-height: 1.6; /* Aumenta el espacio entre las líneas de texto. */
+            transition: background-color 0.2s, color 0.2s; /* Suaviza el cambio entre temas. */
+        }
+
+        header {
+            padding: 36px 20px; /* Agrega espacio interno al encabezado. */
+            background-color: var(--encabezado); /* Aplica el color elegido para el encabezado. */
+            color: var(--texto-encabezado); /* Cambia el color de las letras del encabezado. */
+            text-align: center; /* Centra el contenido del encabezado. */
+            transition: background-color 0.2s, color 0.2s; /* Suaviza los cambios de color. */
+        }
+
+        header h1 {
+            margin: 0; /* Elimina el margen del título. */
+            color: var(--texto-encabezado); /* Mantiene el color del título igual al encabezado. */
+            font-size: 2.5rem; /* Establece el tamaño del título principal. */
+        }
+
+        header p {
+            margin-bottom: 0; /* Elimina el margen inferior del párrafo. */
+            color: var(--texto-encabezado); /* Utiliza el color del texto del encabezado. */
+        }
+
+        main {
+            width: min(1100px, 94%); /* Limita el ancho y deja espacio a los lados. */
+            margin: 30px auto; /* Centra el contenido y agrega espacio arriba y abajo. */
+        }
+
+        .panel,
+        article {
+            padding: 20px; /* Agrega espacio dentro de los paneles y tarjetas. */
+            background-color: var(--superficie); /* Aplica el color de superficie del tema. */
+            border: 1px solid var(--borde); /* Dibuja un borde alrededor del elemento. */
+            border-radius: 14px; /* Redondea las esquinas. */
+        }
+
+        .panel {
+            display: grid; /* Organiza las preferencias en una cuadrícula. */
+            gap: 22px; /* Separa los elementos del panel. */
+            margin-bottom: 30px; /* Agrega espacio antes de la sección de libros. */
+        }
+
+        label {
+            display: block; /* Coloca la etiqueta en su propia línea. */
+            margin-bottom: 7px; /* Separa la etiqueta del campo correspondiente. */
+            font-weight: bold; /* Hace que el texto se vea en negrita. */
+        }
+
+        input {
+            min-width: 0; /* Permite que los campos se ajusten al espacio disponible. */
+            padding: 11px 13px; /* Agrega espacio dentro de los campos. */
+            border: 1px solid var(--borde); /* Dibuja el borde de los campos. */
+            border-radius: 8px; /* Redondea las esquinas de los campos. */
+            background-color: var(--campo); /* Aplica el color del campo según el tema. */
+            color: var(--texto); /* Aplica el color de las letras según el tema. */
+            font: inherit; /* Utiliza el mismo tipo de letra de la página. */
+        }
+
+        input[type="search"] {
+            width: 100%; /* Hace que el buscador ocupe todo el ancho disponible. */
+        }
+
+        .temas {
+            display: flex; /* Coloca los botones uno al lado del otro. */
+            flex-wrap: wrap; /* Permite que los botones bajen de línea si hace falta. */
+            gap: 10px; /* Separa los botones entre sí. */
+        }
+
+        button {
+            padding: 10px 15px; /* Agrega espacio dentro de los botones. */
+            border: 1px solid var(--borde); /* Dibuja el borde de los botones. */
+            border-radius: 8px; /* Redondea las esquinas de los botones. */
+            background-color: var(--boton-tema); /* Aplica el color de los botones del tema. */
+            color: var(--boton-tema-texto); /* Cambia el color de las letras de los botones. */
+            font: inherit; /* Mantiene el mismo tipo de letra de la página. */
+            cursor: pointer; /* Muestra una mano al colocar el cursor encima. */
+        }
+
+        button:hover,
+        .boton-libro:hover {
+            filter: brightness(0.94); /* Oscurece ligeramente el elemento al pasar el cursor. */
+        }
+
+        button[aria-pressed="true"] {
+            outline: 2px solid var(--texto-suave); /* Marca visualmente el tema seleccionado. */
+            outline-offset: 2px; /* Separa el contorno del botón. */
+        }
+
+        .fila-color {
+            display: flex; /* Coloca los campos de color en una misma fila. */
+            align-items: center; /* Centra verticalmente los elementos. */
+            gap: 10px; /* Separa los elementos de la fila. */
+        }
+
+        .fila-color input[type="text"] {
+            flex: 1; /* Permite que el campo de texto ocupe el espacio sobrante. */
+        }
+
+        .fila-color input[type="color"] {
+            width: 58px; /* Define el ancho del selector de color. */
+            height: 46px; /* Define la altura del selector de color. */
+            padding: 4px; /* Agrega un pequeño espacio interno. */
+            cursor: pointer; /* Indica que se puede seleccionar un color. */
+        }
+
+        .ayuda,
+        #mensaje {
+            margin: 6px 0 0; /* Ajusta el espacio alrededor de los mensajes. */
+            color: var(--texto-suave); /* Utiliza un color secundario. */
+            font-size: 0.9rem; /* Reduce un poco el tamaño del texto. */
+        }
+
+        h2 {
+            margin-bottom: 20px; /* Separa el título de la cuadrícula de libros. */
+        }
+
+        .libros {
+            display: grid; /* Organiza las tarjetas de libros en una cuadrícula. */
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); /* Crea columnas que se adaptan al espacio disponible. */
+            gap: 24px; /* Separa las tarjetas entre sí. */
+            align-items: stretch; /* Hace que las tarjetas de una fila tengan la misma altura. */
+        }
+
+        article {
+            display: flex; /* Permite organizar la portada y los textos verticalmente. */
+            flex-direction: column; /* Coloca los elementos uno debajo del otro. */
+            align-items: center; /* Centra el contenido de cada tarjeta. */
+            padding: 18px; /* Agrega espacio alrededor del contenido. */
+            text-align: center; /* Centra los títulos y las descripciones. */
+            min-width: 0; /* Evita que el contenido desborde la tarjeta. */
+            transition: transform 0.2s, box-shadow 0.2s; /* Suaviza el movimiento y la sombra. */
+        }
+
+        article:hover {
+            transform: translateY(-4px); /* Eleva un poco la tarjeta al pasar el cursor. */
+            box-shadow: 0 8px 18px rgba(0, 0, 0, 0.10); /* Agrega una sombra suave al pasar el cursor. */
+        }
+
+        .portada {
+            width: 100%; /* Permite que la portada use el ancho disponible. */
+            max-width: 210px; /* Evita que la portada sea demasiado ancha. */
+            aspect-ratio: 2 / 3; /* Da a la imagen una forma rectangular vertical como la de un libro. */
+            object-fit: cover; /* Ajusta la imagen sin deformarla. */
+            border-radius: 5px; /* Redondea ligeramente las esquinas de la portada. */
+            box-shadow: 3px 5px 10px rgba(0, 0, 0, 0.18); /* Da profundidad a la imagen. */
+            margin-bottom: 18px; /* Separa la portada del título. */
+            background-color: var(--campo); /* Muestra un fondo si la imagen tarda en cargar. */
+        }
+
+        article h3 {
+            margin: 0 0 8px; /* Separa el título de la información del autor. */
+            color: var(--color-titulo); /* Aplica el color de título del tema. */
+            font-size: 1.15rem; /* Define el tamaño del título de cada libro. */
+        }
+
+        article p {
+            margin: 0; /* Elimina el margen predeterminado del párrafo. */
+            color: var(--texto-suave); /* Aplica el color secundario del tema. */
+        }
+
+        .acciones-libro {
+            display: flex; /* Coloca los botones uno al lado del otro. */
+            flex-wrap: wrap; /* Permite que los botones bajen de línea si hace falta. */
+            justify-content: center; /* Centra los botones dentro de la tarjeta. */
+            gap: 9px; /* Separa los botones entre sí. */
+            margin-top: auto; /* Empuja los botones hacia la parte inferior de la tarjeta. */
+            padding-top: 16px; /* Separa los botones del texto anterior. */
+        }
+
+        .boton-libro {
+            display: inline-block; /* Permite aplicar dimensiones y espacio al enlace. */
+            padding: 9px 13px; /* Agrega espacio dentro del botón. */
+            border: 1px solid transparent; /* Mantiene un borde transparente. */
+            border-radius: 8px; /* Redondea las esquinas del botón. */
+            background-color: var(--boton-libro); /* Aplica el color de los botones de lectura. */
+            color: var(--texto-boton-libro); /* Aplica el color de las letras del botón. */
+            font: inherit; /* Utiliza el mismo tipo de letra de la página. */
+            text-decoration: none; /* Elimina el subrayado del enlace. */
+            cursor: pointer; /* Muestra una mano al pasar el cursor. */
+        }
+
+        article[hidden] {
+            display: none; /* Oculta las tarjetas que no coinciden con la búsqueda. */
+        }
+
+        @media (max-width: 520px) {
+            .fila-color {
+                flex-wrap: wrap; /* Permite que los campos de color ocupen varias líneas en celulares. */
+            }
+
+            .fila-color input[type="text"] {
+                flex-basis: 100%; /* Hace que el campo de texto ocupe una línea completa. */
+            }
+
+            header h1 {
+                font-size: 2rem; /* Reduce el tamaño del título en pantallas pequeñas. */
+            }
+
+            .libros {
+                grid-template-columns: repeat(2, minmax(0, 1fr)); /* Muestra dos tarjetas por fila en pantallas pequeñas. */
+                gap: 12px; /* Reduce la separación entre las tarjetas. */
+            }
+
+            article {
+                padding: 12px; /* Reduce el espacio interno de las tarjetas en celulares. */
+            }
+
+            .portada {
+                max-width: 100%; /* Permite que la portada aproveche el ancho de la tarjeta. */
+            }
+        }
+
+        @media (max-width: 350px) {
+            .libros {
+                grid-template-columns: 1fr; /* Muestra una tarjeta por fila en pantallas muy estrechas. */
+            }
+        }
+    </style>
+</head>
+
+<body data-tema="descanso">
+    <header>
+        <h1>Mi biblioteca</h1>
+        <p>Un lugar tranquilo para descubrir y compartir libros.</p>
+    </header>
+
+    <main>
+        <section class="panel" aria-label="Preferencias de lectura">
+            <div>
+                <label>Elige tu tema de lectura</label>
+                <div class="temas">
+                    <button type="button" class="boton-tema" data-tema="descanso" aria-pressed="true">Descanso visual</button>
+                    <button type="button" class="boton-tema" data-tema="claro" aria-pressed="false">Claro</button>
+                    <button type="button" class="boton-tema" data-tema="oscuro" aria-pressed="false">Oscuro</button>
+                </div>
+                <p class="ayuda">El tema cambia el fondo y las tarjetas de lectura.</p>
+            </div>
+
+            <div>
+                <label for="buscar">Buscar por título o autor</label>
+                <input id="buscar" type="search" placeholder="Por ejemplo: Alessio o Barbara Jaen">
+                <p id="mensaje" aria-live="polite"></p>
+            </div>
+
+            <div>
+                <label for="selector-color">Color opcional del encabezado</label>
+                <div class="fila-color">
+                    <input id="color" type="text" value="#e5dac5" placeholder="#b7c9e2" maxlength="7" aria-label="Código hexadecimal del color del encabezado">
+                    <input id="selector-color" type="color" value="#e5dac5" aria-label="Elegir visualmente el color del encabezado">
+                    <button id="aplicar-color" type="button">Aplicar color</button>
+                </div>
+                <p class="ayuda">El color se mantiene en los tres temas. El texto del encabezado se ajusta automáticamente para que contraste.</p>
+            </div>
+        </section>
+
+        <section>
+            <h2>Libros</h2>
+
+            <div class="libros" id="lista-libros">
+                <article>
+                    <img class="portada" src="portadas/alessio.jpg" alt="Portada de El guardián de la llave 1: Alessio">
+                    <h3>El guardián de la llave 1: Alessio</h3>
+                    <p>Autora: Barbara Jaen</p>
+                    <div class="acciones-libro">
+                        <!-- Convención: usar nombres de archivos en minúsculas y con guiones para compatibilidad -->
+                        <a class="boton-libro" href="libro/el-guardian-de-la-llave-1-alessio-barbara-jaen.pdf" target="_blank" rel="noopener noreferrer" >Leer PDF</a>
+                        <a class="boton-libro" href="libro/el-guardian-de-la-llave-1-alessio-barbara-jaen.pdf" download="el-guardian-de-la-llave-1-alessio-barbara-jaen.pdf">Descargar</a>
+                    </div>
+                </article>
+
+                <article>
+                    <img class="portada" src="portadas/cuentosmex.jpg" alt="Portada de Cuentos populares mexicanos">
+                    <h3>Cuentos populares mexicanos</h3>
+                    <p>Autora: Fabio Morabito</p>
+                    <div class="acciones-libro">
+                        <!-- Convención: usar nombres de archivos en minúsculas y con guiones para compatibilidad -->
+                        <a class="boton-libro" href="libro/cuentos-populares-mexicanos-fabio-morabito.pdf" target="_blank" rel="noopener noreferrer" >Leer PDF</a>
+                        <a class="boton-libro" href="libro/cuentos-populares-mexicanos-fabio-morabito.pdf" download="cuentos-populares-mexicanos-fabio-morabito.pdf">Descargar</a>
+                    </div>
+                </article>
+
+                <article>
+                    <img class="portada" src="portadas/don-quijote.jpg" alt="Portada de Don Quijote de la Mancha">
+                    <h3>Don Quijote de la Mancha</h3>
+                    <p>Autor: Miguel de Cervantes</p>
+                </article>
+
+                <article>
+                    <img class="portada" src="portadas/orgullo-prejuicio.jpg" alt="Portada de Orgullo y prejuicio">
+                    <h3>Orgullo y prejuicio</h3>
+                    <p>Autor: Jane Austen</p>
+                </article>
+
+                <article>
+                    <img class="portada" src="portadas/frankenstein.jpg" alt="Portada de Frankenstein">
+                    <h3>Frankenstein</h3>
+                    <p>Autora: Mary Shelley</p>
+                </article>
+
+                <article>
+                    <img class="portada" src="portadas/isla-tesoro.jpg" alt="Portada de La isla del tesoro">
+                    <h3>La isla del tesoro</h3>
+                    <p>Autor: Robert Louis Stevenson</p>
+                </article>
+
+                <article>
+                    <img class="portada" src="portadas/mujercitas.jpg" alt="Portada de Mujercitas">
+                    <h3>Mujercitas</h3>
+                    <p>Autora: Louisa May Alcott</p>
+                </article>
+
+                <article>
+                    <img class="portada" src="portadas/jardin-secreto.jpg" alt="Portada de El jardín secreto">
+                    <h3>El jardín secreto</h3>
+                    <p>Autora: Frances Hodgson Burnett</p>
+                </article>
+
+                <article>
+                    <img class="portada" src="portadas/tom-sawyer.jpg" alt="Portada de Las aventuras de Tom Sawyer">
+                    <h3>Las aventuras de Tom Sawyer</h3>
+                    <p>Autor: Mark Twain</p>
+                </article>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        const botonesTema = document.querySelectorAll(".boton-tema"); // Busca todos los botones para cambiar el tema.
+        const buscador = document.querySelector("#buscar"); // Obtiene el campo de búsqueda.
+        const libros = document.querySelectorAll("#lista-libros article"); // Obtiene todas las tarjetas de libros.
+        const mensaje = document.querySelector("#mensaje"); // Obtiene el espacio donde aparecen los mensajes.
+        const entradaColor = document.querySelector("#color"); // Obtiene el campo donde se escribe el código de color.
+        const selectorColor = document.querySelector("#selector-color"); // Obtiene el selector visual de color.
+        const botonColor = document.querySelector("#aplicar-color"); // Obtiene el botón para aplicar el color.
+
+        function cambiarTema(tema) {
+            document.body.dataset.tema = tema; // Cambia el tema de la página.
+            localStorage.setItem("tema-biblioteca", tema); // Guarda el tema seleccionado en el navegador.
+
+            botonesTema.forEach((boton) => {
+                const seleccionado = boton.dataset.tema === tema; // Comprueba si este botón corresponde al tema elegido.
+                boton.setAttribute("aria-pressed", seleccionado); // Marca el botón seleccionado.
+            });
+        }
+
+        function obtenerColorTexto(colorHex) {
+            const hex = colorHex.replace("#", ""); // Elimina el símbolo # del código de color.
+            const rojo = parseInt(hex.slice(0, 2), 16); // Obtiene la cantidad de rojo del color.
+            const verde = parseInt(hex.slice(2, 4), 16); // Obtiene la cantidad de verde del color.
+            const azul = parseInt(hex.slice(4, 6), 16); // Obtiene la cantidad de azul del color.
+            const brillo = (rojo * 299 + verde * 587 + azul * 114) / 1000; // Calcula qué tan claro u oscuro es el color.
+
+            return brillo >= 150 ? "#000000" : "#ffffff"; // Devuelve letras negras o blancas según el brillo.
+        }
+
+        function aplicarColorEncabezado(color) {
+            document.documentElement.style.setProperty("--encabezado", color); // Cambia el color del encabezado.
+            document.documentElement.style.setProperty("--texto-encabezado", obtenerColorTexto(color)); // Ajusta el color del texto para que contraste.
+            localStorage.setItem("color-encabezado", color); // Guarda el color elegido en el navegador.
+        }
+
+        const temasPermitidos = ["descanso", "claro", "oscuro"]; // Lista los temas que puede utilizar la página.
+        const temaGuardado = localStorage.getItem("tema-biblioteca"); // Recupera el último tema utilizado.
+        const colorGuardado = localStorage.getItem("color-encabezado"); // Recupera el último color del encabezado.
+
+        cambiarTema(temasPermitidos.includes(temaGuardado) ? temaGuardado : "descanso"); // Aplica el tema guardado o el tema inicial.
+
+        if (colorGuardado && /^#[0-9a-fA-F]{6}$/.test(colorGuardado)) {
+            entradaColor.value = colorGuardado; // Muestra el color guardado en el campo de texto.
+            selectorColor.value = colorGuardado; // Muestra el color guardado en el selector visual.
+            aplicarColorEncabezado(colorGuardado); // Aplica el color guardado al encabezado.
+        }
+
+        botonesTema.forEach((boton) => {
+            boton.addEventListener("click", () => {
+                cambiarTema(boton.dataset.tema); // Cambia al tema correspondiente cuando se hace clic.
+            });
+        });
+
+        buscador.addEventListener("input", () => {
+            const consulta = buscador.value.trim().toLocaleLowerCase(); // Obtiene el texto escrito y lo convierte a minúsculas.
+            let encontrados = 0; // Cuenta cuántos libros coinciden con la búsqueda.
+
+            libros.forEach((libro) => {
+                const coincide = libro.textContent.toLocaleLowerCase().includes(consulta); // Comprueba si el libro contiene el texto buscado.
+                libro.hidden = !coincide; // Oculta los libros que no coinciden.
+
+                if (coincide) {
+                    encontrados++; // Suma uno cuando encuentra un libro.
+                }
+            });
+
+            if (consulta === "") {
+                mensaje.textContent = ""; // Limpia el mensaje si el buscador está vacío.
+            } else if (encontrados === 0) {
+                mensaje.textContent = "No encontramos libros con ese título o autor."; // Informa si no hay coincidencias.
+            } else {
+                mensaje.textContent = `Libros encontrados: ${encontrados}`; // Muestra la cantidad de libros encontrados.
+            }
+        });
+
+        selectorColor.addEventListener("input", () => {
+            entradaColor.value = selectorColor.value; // Copia el color seleccionado al campo de texto.
+            aplicarColorEncabezado(selectorColor.value); // Aplica el color inmediatamente.
+        });
+
+        botonColor.addEventListener("click", () => {
+            const color = entradaColor.value.trim(); // Obtiene el código escrito y elimina espacios sobrantes.
+
+            if (/^#[0-9a-fA-F]{6}$/.test(color)) {
+                selectorColor.value = color; // Actualiza el selector visual.
+                aplicarColorEncabezado(color); // Aplica el color escrito.
+            } else {
+                alert("Escribe un color hexadecimal válido, por ejemplo #b7c9e2."); // Muestra un aviso si el código no es válido.
+            }
+        });
+    </script>
+</body>
+</html>
